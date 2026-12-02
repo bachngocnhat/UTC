@@ -1,0 +1,13 @@
+# Maven
+target/
+
+# IntelliJ / Eclipse / NetBeans
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+nbproject/
+
+# macOS
+.DS_Store

@@ -13,3 +13,10 @@ bangluong_*.csv
 
 # File tạm của Word
 ~$*.docx
+
+# File biên dịch Java
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
