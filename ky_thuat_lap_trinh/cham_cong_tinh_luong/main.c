@@ -4,6 +4,22 @@
  *
  * Biên dịch: gcc -std=c99 -Wall -o chamcong *.c
  * Chạy:      ./chamcong   (Windows: chamcong.exe)
+ *
+ * CẤU TRÚC CHƯƠNG TRÌNH (chia module, mỗi module = 1 cặp .h/.c):
+ *   kieudulieu.h  : hằng số + struct dùng chung
+ *   tienich       : nhập liệu có kiểm tra, xử lý chuỗi, ngày tháng
+ *   nhanvien      : quản lý nhân viên (MẢNG ĐỘNG)
+ *   chamcong      : chấm công (DANH SÁCH LIÊN KẾT ĐƠN, sắp theo ngày)
+ *   thongke       : các hàm ĐỆ QUY tính giờ công, số công
+ *   luong         : tính lương
+ *   tepdulieu     : lưu / đọc FILE VĂN BẢN, dữ liệu mẫu
+ *   main.c        : menu điều khiển
+ *
+ * Lợi ích chia module: dễ đọc, dễ sửa, mỗi người trong nhóm làm 1 phần,
+ * file .h là "giao diện", file .c là "cài đặt".
+ *
+ * Lệnh gcc *.c biên dịch TẤT CẢ file .c rồi LIÊN KẾT thành 1 file chạy.
+ *   -std=c99 : dùng chuẩn C99;  -Wall : bật mọi cảnh báo.
  */
 #include <stdio.h>
 #include "kieudulieu.h"
@@ -13,6 +29,14 @@
 #include "luong.h"
 #include "thongke.h"
 #include "tepdulieu.h"
+
+/*
+ * Mọi menu đều dùng mẫu: do { in menu; nhập lựa chọn; switch } while (chon != 0)
+ *   - do-while: menu luôn hiện ít nhất 1 lần trước khi kiểm tra điều kiện.
+ *   - nhapSoNguyen(.., 0, N) đảm bảo lựa chọn hợp lệ nên switch không cần default.
+ *   - Truyền con trỏ DanhSachNV *d (không truyền giá trị) để các hàm con
+ *     sửa được danh sách GỐC và không phải copy cả struct.
+ */
 
 /* ================== 1. MENU NHÂN VIÊN ================== */
 void menuNhanVien(DanhSachNV *d) {
@@ -68,6 +92,7 @@ void menuFile(DanhSachNV *d) {
                 else printf("=> Loi: khong ghi duoc file %s!\n", TEN_FILE);
                 break;
             case 2:
+                /* Hỏi xác nhận vì đọc file sẽ GHI ĐÈ dữ liệu đang có trong RAM */
                 if (!hoiCoKhong("Du lieu chua luu se bi mat. Tiep tuc? (y/n): ")) break;
                 ketQua = docTep(d, TEN_FILE);
                 if (ketQua == 1) printf("=> Da doc %d nhan vien tu file %s\n", d->soLuong, TEN_FILE);
@@ -86,10 +111,10 @@ void menuFile(DanhSachNV *d) {
 
 /* ================== MENU CHÍNH ================== */
 int main(void) {
-    DanhSachNV d;
+    DanhSachNV d;          /* Biến cục bộ; bên trong có con trỏ tới mảng trên heap */
     int chon, ketQua;
 
-    khoiTaoDS(&d);
+    khoiTaoDS(&d);         /* Truyền địa chỉ &d để hàm khởi tạo được biến d */
 
     /* Tự động đọc dữ liệu khi khởi động */
     ketQua = docTep(&d, TEN_FILE);
@@ -122,6 +147,8 @@ int main(void) {
         else printf("=> Loi: khong ghi duoc file!\n");
     }
 
+    /* Giải phóng toàn bộ bộ nhớ đã cấp phát động (mảng + các danh sách
+       liên kết) -> không bị rò rỉ bộ nhớ (memory leak) */
     giaiPhongDS(&d);
     printf("Tam biet!\n");
     return 0;

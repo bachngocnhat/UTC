@@ -1,19 +1,34 @@
 /*
  * luong.c
- * Cài đặt các chức năng tính lương.
+ * ------------------------------------------------------------
+ * Cài đặt các chức năng TÍNH LƯƠNG.
  *
- * Công thức:
- *   donGiaNgay = luongCoBan / 26
- *   donGiaGio  = donGiaNgay / 8
+ * CÔNG THỨC:
+ *   donGiaNgay = luongCoBan / 26          (26 = CONG_CHUAN)
+ *   donGiaGio  = donGiaNgay / 8           (8  = GIO_CHUAN)
  *   Luong      = donGiaNgay * soCong + donGiaGio * 1.5 * gioOT
+ *
+ * VÍ DỤ: lương cơ bản 7.800.000, đi làm 23 công, 10 giờ OT
+ *   donGiaNgay = 7.800.000 / 26 = 300.000
+ *   donGiaGio  = 300.000 / 8    = 37.500
+ *   Luong      = 300.000 * 23 + 37.500 * 1.5 * 10
+ *              = 6.900.000 + 562.500 = 7.462.500 VND
+ *
+ * Lưu ý: số công có thể là số lẻ (VD 20.5) vì làm nửa ngày = 0.5 công.
+ * ------------------------------------------------------------
  */
 #include <stdio.h>
 #include "luong.h"
 #include "nhanvien.h"
-#include "thongke.h"
+#include "thongke.h"     /* demCongThang, tongOTThang (đệ quy) */
 #include "tienich.h"
 
-/* Tính lương thực nhận của 1 nhân viên trong tháng */
+/*
+ * tinhLuong: tính lương thực nhận của 1 nhân viên trong tháng.
+ *   - Dùng double cho tiền để giảm sai số làm tròn (float chỉ có
+ *     ~7 chữ số có nghĩa, không đủ cho số tiền hàng triệu có lẻ).
+ *   - Tách hàm riêng để TÁI SỬ DỤNG trong bảng lương (inBangLuong).
+ */
 double tinhLuong(NhanVien *nv, int thang, int nam) {
     double donGiaNgay = nv->luongCoBan / CONG_CHUAN;
     double donGiaGio = donGiaNgay / GIO_CHUAN;
@@ -24,6 +39,12 @@ double tinhLuong(NhanVien *nv, int thang, int nam) {
 }
 
 /* ================== F3.1 LƯƠNG 1 NHÂN VIÊN ================== */
+/*
+ * In PHIẾU LƯƠNG chi tiết: hiển thị từng bước trung gian (đơn giá ngày,
+ * đơn giá giờ, lương theo công, lương OT) để người xem kiểm tra được
+ * cách tính. Vì cần các giá trị trung gian nên tính lại tại đây thay
+ * vì chỉ gọi tinhLuong (hàm đó chỉ trả về tổng).
+ */
 void inLuongMotNV(DanhSachNV *d) {
     int viTri, thang, nam;
     NhanVien *nv;
@@ -34,7 +55,7 @@ void inLuongMotNV(DanhSachNV *d) {
     viTri = chonNV(d);
     if (viTri == -1) return;
     nv = &d->ds[viTri];
-    nhapThangNam(&thang, &nam);
+    nhapThangNam(&thang, &nam);   /* Truyền địa chỉ để hàm ghi kết quả vào */
 
     donGiaNgay = nv->luongCoBan / CONG_CHUAN;
     donGiaGio = donGiaNgay / GIO_CHUAN;
@@ -43,6 +64,7 @@ void inLuongMotNV(DanhSachNV *d) {
     luongCong = donGiaNgay * soCong;
     luongOT = donGiaGio * HE_SO_OT * gioOT;
 
+    /* %02d: in số nguyên đủ 2 chữ số, thiếu thì thêm 0 phía trước (VD 05) */
     printf("\nPHIEU LUONG THANG %02d/%04d\n", thang, nam);
     printf("Nhan vien        : %s - %s\n", nv->maNV, nv->hoTen);
     printf("Phong ban        : %s\n", nv->phongBan);
@@ -61,6 +83,12 @@ void inLuongMotNV(DanhSachNV *d) {
 }
 
 /* ================== F3.2 BẢNG LƯƠNG THÁNG ================== */
+/*
+ * Duyệt toàn bộ mảng nhân viên, với mỗi người:
+ *   - Gọi tinhLuong để lấy lương thực nhận.
+ *   - Cộng dồn vào biến tong để in TỔNG QUỸ LƯƠNG cuối bảng.
+ * Nhân viên không có chấm công trong tháng sẽ có lương = 0.
+ */
 void inBangLuong(DanhSachNV *d) {
     int thang, nam, i;
     NhanVien *nv;
