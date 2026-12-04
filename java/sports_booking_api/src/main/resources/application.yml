@@ -1,0 +1,25 @@
+# =============================================================================
+# application.yml: CẤU HÌNH CỦA ỨNG DỤNG
+# Spring Boot tự đọc file này lúc khởi động. Thụt lề bằng dấu cách (không dùng Tab).
+# Cú pháp ${TEN_BIEN:giá_trị_mặc_định}: lấy từ biến môi trường, không có thì dùng giá trị mặc định.
+# =============================================================================
+
+server:
+  port: 8080                     # API chạy ở http://localhost:8080
+
+spring:
+  application:
+    name: sports-booking-api
+  # Kết nối MySQL: dùng chung CSDL Docker của bài tập lớn (docker compose up -d trong thư mục bai_tap_lon)
+  datasource:
+    url: jdbc:mysql://localhost:3306/sports_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app123}
+
+# Cấu hình riêng của ứng dụng (đọc bằng lớp config/JwtProperties.java)
+app:
+  jwt:
+    # Khóa bí mật để ký token, phải dài ít nhất 32 ký tự.
+    # Giá trị dưới đây CHỈ dùng khi học trên máy cá nhân. Chạy thật phải đặt biến môi trường JWT_SECRET.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-sports-booking-2026-xyz}
+    expiration-minutes: 60       # Token hết hạn sau 60 phút

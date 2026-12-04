@@ -1,0 +1,37 @@
+### Gọi thử API: mở trong IntelliJ (HTTP Client) hoặc VS Code (extension REST Client), bấm ▶ cạnh từng request.
+
+### 1. Đăng nhập (token được lưu tự động vào biến {{token}} trong IntelliJ)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "chusan_level", "password": "abc123" }
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### 2. Thông tin tài khoản
+GET http://localhost:8080/api/users/me
+Authorization: Bearer {{token}}
+
+### 3. Lưu giao diện tối
+PUT http://localhost:8080/api/users/me/theme
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "theme": "DARK" }
+
+### 4. Đổi mật khẩu (nhớ đổi lại abc123 sau khi thử)
+PUT http://localhost:8080/api/users/me/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "oldPassword": "abc123", "newPassword": "xyz789", "confirmPassword": "xyz789" }
+
+### 5. Đăng xuất
+POST http://localhost:8080/api/auth/logout
+Authorization: Bearer {{token}}
+
+### 6. Lỗi: đăng nhập sai mật khẩu → 401
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "sai" }

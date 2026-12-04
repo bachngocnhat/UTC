@@ -1,0 +1,10 @@
+# Maven
+target/
+
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
